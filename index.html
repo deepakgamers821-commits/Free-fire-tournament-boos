@@ -1,0 +1,272 @@
+&lt;!DOCTYPE html&gt;
+&lt;html lang="hi"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;title&gt;FireBattle — टूर्नामेंट ऐप&lt;/title&gt;
+  &lt;style&gt;
+    :root {
+      --bg: #0f1117;
+      --card: #1a1d27;
+      --accent: #ff6b00;
+      --accent-gold: #f5c542;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --success: #22c55e;
+      --border: #2a2f3e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); max-width: 480px; margin: 0 auto; padding-bottom: 84px; min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(15,17,23,.95); backdrop-filter: blur(8px); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .brand { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: .5px; }
+    .brand span { color: var(--text); }
+    .wallet-pill { background: var(--card); border: 1px solid var(--accent-gold); color: var(--accent-gold); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .download-banner { margin: 14px 16px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #ff6b00, #c93b00); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .download-banner h3 { font-size: 15px; margin-bottom: 2px; }
+    .download-banner p { font-size: 12px; opacity: .9; }
+    .btn-dl { background: #fff; color: #111; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .section { padding: 0 16px; display: none; }
+    .section.active { display: block; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 16px 0 10px; }
+    .modes { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .mode-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .t-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .t-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .t-badge { background: rgba(255,107,0,.15); color: var(--accent); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .t-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .t-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #12151e; padding: 10px; border-radius: 10px; margin-bottom: 10px; text-align: center; }
+    .t-stats small { color: var(--muted); font-size: 11px; display: block; }
+    .t-stats strong { font-size: 14px; color: var(--accent-gold); }
+    .progress-wrap { height: 6px; background: #2a2f3e; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .progress-bar { height: 100%; background: var(--accent); }
+    .t-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .btn-join { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-join:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
+    .wallet-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; margin-top: 12px; }
+    .balance-big { font-size: 32px; font-weight: 800; color: var(--accent-gold); margin: 6px 0 14px; }
+    .amt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .amt-btn { background: #12151e; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .amt-btn:hover { border-color: var(--accent); }
+    .qr-box { background: #f3d285; padding: 14px; border-radius: 14px; width: 220px; margin: 12px auto; color: #111; }
+    .qr-box img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    .upi-row { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; }
+    .btn-copy { background: #2a2f3e; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #12151e; color: var(--text); margin: 8px 0; font-size: 14px; }
+    .btn-primary { width: 100%; background: var(--success); color: #052e16; border: none; padding: 11px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer; margin-top: 6px; }
+    nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #141720; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 0; z-index: 30; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px; cursor: pointer; }
+    .nav-btn.active { color: var(--accent); }
+    #toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; border: 1px solid var(--accent); padding: 9px 16px; border-radius: 999px; font-size: 13px; display: none; z-index: 50; white-space: nowrap; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;div class="brand"&gt;Fire&lt;span&gt;Battle&lt;/span&gt;&lt;/div&gt;
+    &lt;button class="wallet-pill" onclick="switchTab('wallet')"&gt;₹ &lt;span id="headerBal"&gt;150&lt;/span&gt;&lt;/button&gt;
+  &lt;/header&gt;
+
+  &lt;div class="download-banner"&gt;
+    &lt;div&gt;
+      &lt;h3&gt;FireBattle Android ऐप&lt;/h3&gt;
+      &lt;p&gt;फास्ट मैच अपडेट्स और इंस्टेंट विड्रॉल&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;button class="btn-dl" onclick="downloadApp()"&gt;⬇ डाउनलोड APK&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;!-- होम डैशबोर्ड --&gt;
+  &lt;section id="home" class="section active"&gt;
+    &lt;div class="section-title"&gt;लाइव और आने वाले टूर्नामेंट&lt;/div&gt;
+    &lt;div class="modes"&gt;
+      &lt;button class="mode-btn active" onclick="filterMode('All', this)"&gt;सभी मोड&lt;/button&gt;
+      &lt;button class="mode-btn" onclick="filterMode('Solo', this)"&gt;Solo&lt;/button&gt;
+      &lt;button class="mode-btn" onclick="filterMode('Duo', this)"&gt;Duo&lt;/button&gt;
+      &lt;button class="mode-btn" onclick="filterMode('Squad', this)"&gt;Squad&lt;/button&gt;
+      &lt;button class="mode-btn" onclick="filterMode('Clash Squad', this)"&gt;Clash Squad&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div id="tournamentList"&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;!-- गेम मोड्स --&gt;
+  &lt;section id="modes" class="section"&gt;
+    &lt;div class="section-title"&gt;गेम मोड्स चुनें&lt;/div&gt;
+    &lt;div class="t-card" onclick="openMode('Solo')"&gt;
+      &lt;div class="t-title"&gt;🎯 Solo Battle Royale&lt;/div&gt;
+      &lt;div class="t-footer"&gt;&lt;span&gt;अकेले खेलें • प्रति किल इनाम&lt;/span&gt;&lt;span&gt;देखें →&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="t-card" onclick="openMode('Duo')"&gt;
+      &lt;div class="t-title"&gt;🤝 Duo Survival&lt;/div&gt;
+      &lt;div class="t-footer"&gt;&lt;span&gt;2 खिलाड़ियों की टीम&lt;/span&gt;&lt;span&gt;देखें →&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="t-card" onclick="openMode('Squad')"&gt;
+      &lt;div class="t-title"&gt;🔥 Full Squad Championship&lt;/div&gt;
+      &lt;div class="t-footer"&gt;&lt;span&gt;4 खिलाड़ियों की टीम • बड़ा प्राइज पूल&lt;/span&gt;&lt;span&gt;देखें →&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class="t-card" onclick="openMode('Clash Squad')"&gt;
+      &lt;div class="t-title"&gt;⚡ Clash Squad 4v4&lt;/div&gt;
+      &lt;div class="t-footer"&gt;&lt;span&gt;फास्ट राउंड मैच&lt;/span&gt;&lt;span&gt;देखें →&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;!-- वॉलेट और यूपीआई क्यूआर --&gt;
+  &lt;section id="wallet" class="section"&gt;
+    &lt;div class="wallet-box"&gt;
+      &lt;small style="color:var(--muted)"&gt;वॉलेट बैलेंस&lt;/small&gt;
+      &lt;div class="balance-big"&gt;₹ &lt;span id="walletBal"&gt;150&lt;/span&gt;&lt;/div&gt;
+      &lt;div style="font-size:14px; font-weight:700; margin-bottom:4px;"&gt;UPI QR कोड से पैसे जोड़ें&lt;/div&gt;
+      &lt;div class="qr-box"&gt;
+        &lt;!-- अपने QR कोड इमेज का पाथ यहाँ लगाएँ (जैसे upi-qr.jpg) --&gt;
+        &lt;img src="upi-qr.jpg" alt="UPI QR Code" onerror="this.alt='यहाँ अपना UPI QR इमेज (upi-qr.jpg) रखें'" /&gt;
+      &lt;/div&gt;
+      &lt;div class="upi-row"&gt;
+        &lt;span&gt;UPI ID: &lt;strong id="upiId"&gt;firebattle@upi&lt;/strong&gt;&lt;/span&gt;
+        &lt;button class="btn-copy" onclick="copyUpi()"&gt;कॉपी&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="amt-grid"&gt;
+        &lt;button class="amt-btn" onclick="setAmt(50)"&gt;₹50&lt;/button&gt;
+        &lt;button class="amt-btn" onclick="setAmt(100)"&gt;₹100&lt;/button&gt;
+        &lt;button class="amt-btn" onclick="setAmt(200)"&gt;₹200&lt;/button&gt;
+        &lt;button class="amt-btn" onclick="setAmt(500)"&gt;₹500&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;input type="number" id="addAmt" placeholder="राशि दर्ज करें (₹)" value="100" /&gt;
+      &lt;input type="text" id="utrInput" placeholder="12 अंकों का UTR / रेफरेंस नंबर" /&gt;
+      &lt;button class="btn-primary" onclick="submitDeposit()"&gt;पेमेंट सबमिट करें&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;nav&gt;
+    &lt;button class="nav-btn active" onclick="switchTab('home', this)"&gt;🏠 होम&lt;/button&gt;
+    &lt;button class="nav-btn" onclick="switchTab('modes', this)"&gt;🎮 मोड्स&lt;/button&gt;
+    &lt;button class="nav-btn" onclick="switchTab('wallet', this)"&gt;💰 वॉलेट&lt;/button&gt;
+  &lt;/nav&gt;
+
+  &lt;div id="toast"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    let balance = 150;
+    const tournaments = [
+      { id: 1, title: "Bermuda Pro Solo", mode: "Solo", time: "आज 7:00 PM", entry: 20, prize: 800, perKill: 10, joined: 34, total: 48 },
+      { id: 2, title: "Kalahari Duo Rush", mode: "Duo", time: "आज 8:30 PM", entry: 40, prize: 1500, perKill: 15, joined: 22, total: 48 },
+      { id: 3, title: "Sunday Mega Squad", mode: "Squad", time: "कल 9:00 PM", entry: 80, prize: 3200, perKill: 25, joined: 40, total: 48 },
+      { id: 4, title: "CS 4v4 Knockout", mode: "Clash Squad", time: "आज 10:00 PM", entry: 50, prize: 1800, perKill: 0, joined: 8, total: 8 }
+    ];
+    const joinedIds = new Set();
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() =&gt; t.style.display = "none", 2600);
+    }
+
+    function updateBalanceUI() {
+      document.getElementById("headerBal").textContent = balance;
+      document.getElementById("walletBal").textContent = balance;
+    }
+
+    function renderTournaments(filter = "All") {
+      const list = document.getElementById("tournamentList");
+      const items = filter === "All" ? tournaments : tournaments.filter(t =&gt; t.mode === filter);
+      list.innerHTML = items.map(t =&gt; {
+        const full = t.joined &gt;= t.total;
+        const already = joinedIds.has(t.id);
+        const pct = Math.min(100, Math.round((t.joined / t.total) * 100));
+        return `
+          &lt;div class="t-card"&gt;
+            &lt;div class="t-top"&gt;
+              &lt;span class="t-badge"&gt;${t.mode}&lt;/span&gt;
+              &lt;span style="font-size:12px; color:var(--muted)"&gt;${t.time}&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;div class="t-title"&gt;${t.title}&lt;/div&gt;
+            &lt;div class="t-stats"&gt;
+              &lt;div&gt;&lt;small&gt;प्राइज पूल&lt;/small&gt;&lt;strong&gt;₹${t.prize}&lt;/strong&gt;&lt;/div&gt;
+              &lt;div&gt;&lt;small&gt;पर किल&lt;/small&gt;&lt;strong&gt;₹${t.perKill}&lt;/strong&gt;&lt;/div&gt;
+              &lt;div&gt;&lt;small&gt;एंट्री फीस&lt;/small&gt;&lt;strong&gt;₹${t.entry}&lt;/strong&gt;&lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="progress-wrap"&gt;&lt;div class="progress-bar" style="width:${pct}%"&gt;&lt;/div&gt;&lt;/div&gt;
+            &lt;div class="t-footer"&gt;
+              &lt;span&gt;${t.joined}/${t.total} स्लॉट भरे&lt;/span&gt;
+              &lt;button class="btn-join" ${(full || already) ? "disabled" : ""} onclick="joinMatch(${t.id})"&gt;
+                ${already ? "जॉइन किया" : (full ? "फुल" : "जॉइन करें")}
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        `;
+      }).join("");
+    }
+
+    function filterMode(mode, btn) {
+      document.querySelectorAll(".mode-btn").forEach(b =&gt; b.classList.remove("active"));
+      btn.classList.add("active");
+      renderTournaments(mode);
+    }
+
+    function openMode(mode) {
+      switchTab("home");
+      const btn = [...document.querySelectorAll(".mode-btn")].find(b =&gt; b.textContent.trim() === mode);
+      if (btn) filterMode(mode, btn);
+    }
+
+    function joinMatch(id) {
+      const t = tournaments.find(x =&gt; x.id === id);
+      if (!t) return;
+      if (balance &lt; t.entry) {
+        showToast("बैलेंस कम है! कृपया वॉलेट में पैसे जोड़ें।");
+        switchTab("wallet");
+        return;
+      }
+      balance -= t.entry;
+      t.joined += 1;
+      joinedIds.add(id);
+      updateBalanceUI();
+      renderTournaments(document.querySelector(".mode-btn.active").textContent.trim().replace("सभी मोड", "All"));
+      showToast(`${t.title} में सफलतापूर्वक जॉइन किया!`);
+    }
+
+    function switchTab(tab, navBtn) {
+      document.querySelectorAll(".section").forEach(s =&gt; s.classList.remove("active"));
+      document.getElementById(tab).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b =&gt; b.classList.remove("active"));
+      if (navBtn) navBtn.classList.add("active");
+      else {
+        const idx = { home: 0, modes: 1, wallet: 2 }[tab];
+        document.querySelectorAll(".nav-btn")[idx].classList.add("active");
+      }
+    }
+
+    function setAmt(v) { document.getElementById("addAmt").value = v; }
+
+    function copyUpi() {
+      const id = document.getElementById("upiId").textContent;
+      navigator.clipboard?.writeText(id);
+      showToast("UPI ID कॉपी हो गई: " + id);
+    }
+
+    function submitDeposit() {
+      const amt = Number(document.getElementById("addAmt").value);
+      const utr = document.getElementById("utrInput").value.trim();
+      if (!amt || amt &lt;= 0) return showToast("कृपया सही राशि दर्ज करें।");
+      if (utr.length &lt; 6) return showToast("कृपया सही UTR नंबर दर्ज करें।");
+      balance += amt;
+      updateBalanceUI();
+      document.getElementById("utrInput").value = "";
+      showToast(`₹${amt} वेरिफिकेशन के लिए सबमिट हो गए!`);
+    }
+
+    function downloadApp() {
+      // अपने APK का असली लिंक यहाँ लगाएँ
+      const apkUrl = "https://example.com/FireBattle.apk";
+      const a = document.createElement("a");
+      a.href = apkUrl;
+      a.download = "FireBattle.apk";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("FireBattle APK डाउनलोड शुरू हो रहा है...");
+    }
+
+    renderTournaments("All");
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
